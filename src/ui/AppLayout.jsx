@@ -1,28 +1,42 @@
-import React from "react";
+import { useEffect } from "react";
+import { Outlet, useLocation, useNavigation } from "react-router-dom";
 import Header from "./Header";
-import Cart from "../features/cart/Cart";
+import Footer from "./Footer";
 import CartOverview from "../features/cart/CartOverview";
-import { Outlet, useNavigation } from "react-router-dom";
 import Loader from "./Loader";
+import Toaster from "./Toaster";
 
-const AppLayout = () => {
-  const navigation = useNavigation(); //good to know if is loading or not
-  // console.log(navigation);
+function AppLayout() {
+  const navigation = useNavigation();
   const isLoading = navigation.state === "loading";
+  const { pathname, hash } = useLocation();
 
- return (
-    <div className="grid h-screen  grid-rows-[auto_1fr_auto] ">
-    {isLoading && <Loader/>}
+  // New page: start at the top, or at the #anchor if there is one.
+  useEffect(() => {
+    // (newer browsers return a Promise from scrollTo, so don't return it as the cleanup)
+    if (!hash) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+    const id = setTimeout(
+      () => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "center" }),
+      150,
+    );
+    return () => clearTimeout(id);
+  }, [pathname, hash]);
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      {isLoading && <Loader />}
       <Header />
-      <div className="overflow-scroll">
-      <main className=" max-w-3xl mx-auto">
-        <Outlet /> 
-        {/* //outlet is a placeholder for the nested routes */}
+      <main className="flex-1">
+        <Outlet />
       </main>
-      </div>
+      <Footer />
       <CartOverview />
+      <Toaster />
     </div>
   );
-};
+}
 
 export default AppLayout;

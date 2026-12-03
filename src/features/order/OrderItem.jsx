@@ -1,20 +1,29 @@
 import { formatCurrency } from "../../utils/helpers";
+import { ingredientList } from "../../data/ingredients";
+import { useT } from "../../i18n/LanguageContext";
+import PizzaThumb from "../../ui/PizzaThumb";
 
-function OrderItem({ item, isLoadingIngredients, ingredients }) {
-  const { quantity, name, totalPrice } = item;
+function OrderItem({ item }) {
+  const { quantity, name, totalPrice, size, ingredients } = item;
+  const { t, lang } = useT();
 
   return (
-    <li className="py-3 space-y-1">
-      <div className="flex items-center justify-between gap-4 text-sm">
-        <p>
-          <span className="font-bold">{quantity}&times;</span> {name}
+    <li className="flex items-center gap-4 py-3">
+      <PizzaThumb item={item} className="h-12 w-12" />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center justify-between gap-4 text-sm">
+          <p>
+            <span className="font-bold">{quantity}&times;</span> {name}{" "}
+            <span className="text-char-600">({t(`size.${size}`)})</span>
+          </p>
+          <p className="font-semibold">{formatCurrency(totalPrice)}</p>
+        </div>
+        <p className="truncate text-xs text-char-600 first-letter:uppercase">
+          {ingredientList(ingredients, lang)}
         </p>
-        <p className="font-bold">{formatCurrency(totalPrice)}</p>
       </div>
-      <p className="text-sm capitalize italic text-stone-500">{isLoadingIngredients? "Loading...": ingredients.join(", ")} </p>
     </li>
   );
 }
 
 export default OrderItem;
- 

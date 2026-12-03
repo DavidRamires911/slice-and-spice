@@ -1,24 +1,45 @@
-import { useSelector } from "react-redux";
-import Button from "../../ui/Button";
 import { formatCurrency } from "../../utils/helpers";
+import { ingredientList } from "../../data/ingredients";
+import { useT } from "../../i18n/LanguageContext";
+import PizzaThumb from "../../ui/PizzaThumb";
 import DeleteItem from "./DeleteItem";
 import UpdateItemQuantity from "./UpdateItemQuantity";
-import { getCurrentQuantityById } from "./CartSlice";
 
 function CartItem({ item }) {
-  const { pizzaId, name, quantity, totalPrice } = item;
-  const currentQuantity = useSelector(getCurrentQuantityById(pizzaId));
+  const { id, name, quantity, totalPrice, size, ingredients, custom } = item;
+  const { t, lang } = useT();
 
   return (
-    <li className="py-3 sm:flex sm:items-center sm:justify-between">
-      <p className="mb-1 sm:mb-0">
-        {quantity}&times; {name}
-      </p>
-      <div className="flex justify-between items-center sm:gap-6">
-        <p className="text-sm font-bold">{formatCurrency(totalPrice)}</p>
+    <li className="flex gap-4 py-5">
+      <PizzaThumb item={item} className="h-16 w-16 sm:h-20 sm:w-20" />
 
-        <UpdateItemQuantity pizzaId={pizzaId} currentQuantity={currentQuantity} />
-       <DeleteItem pizzaId={pizzaId} />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            {custom && (
+              <p className="font-hand text-base leading-none text-terra-600">
+                {t("cart.custom")}
+              </p>
+            )}
+            <p className="font-serif text-lg font-semibold leading-tight">
+              {name}
+            </p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-char-600">
+              {t(`size.${size}.long`)}
+              {custom && ` · ${t(`dough.${custom.dough}`)}`}
+            </p>
+          </div>
+          <p className="shrink-0 font-serif text-lg font-semibold">
+            {formatCurrency(totalPrice)}
+          </p>
+        </div>
+        <p className="line-clamp-2 text-sm text-char-600 first-letter:uppercase">
+          {ingredientList(ingredients, lang)}
+        </p>
+        <div className="mt-1 flex items-center gap-3">
+          <UpdateItemQuantity id={id} currentQuantity={quantity} />
+          <DeleteItem id={id} />
+        </div>
       </div>
     </li>
   );

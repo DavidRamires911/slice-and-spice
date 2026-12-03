@@ -1,28 +1,34 @@
-import React from "react";
-import Button from "../../ui/Button";
 import { useDispatch } from "react-redux";
+import { Minus, Plus } from "lucide-react";
+import Button from "../../ui/Button";
 import { decreaseItemQuantity, increaseItemQuantity } from "./CartSlice";
+import { useT } from "../../i18n/LanguageContext";
 
-const UpdateItemQuantity = ({ pizzaId, currentQuantity }) => {
+function UpdateItemQuantity({ id, currentQuantity }) {
   const dispatch = useDispatch();
+  const { t } = useT();
 
   return (
-    <div className="flex items-center gap-1 md:gap-3">
+    <div className="flex items-center gap-2">
       <Button
-        type="round"
-        onClick={() => dispatch(decreaseItemQuantity(pizzaId))}
+        variant="round"
+        aria-label={t("cart.decrease")}
+        onClick={() => dispatch(decreaseItemQuantity(id))}
       >
-        -
+        <Minus size={14} />
       </Button>
-      <span className="text-sm font-medium">{currentQuantity}</span>
+      <span className="w-5 text-center text-sm font-bold tabular-nums">
+        {currentQuantity}
+      </span>
       <Button
-        type="round"
-        onClick={() => dispatch(increaseItemQuantity(pizzaId))}
+        variant="round"
+        aria-label={t("cart.increase")}
+        onClick={() => dispatch(increaseItemQuantity(id))}
       >
-        +
+        <Plus size={14} />
       </Button>
     </div>
   );
-};
+}
 
 export default UpdateItemQuantity;

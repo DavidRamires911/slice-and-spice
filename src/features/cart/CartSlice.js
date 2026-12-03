@@ -1,5 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 
+// A cart line: { id, pizzaId, name, size, image, ingredients, custom?, quantity, unitPrice, totalPrice }
+// id is unique per pizza + size (or per custom creation), so the same pizza in M and L are two lines.
 const initialState = {
   cart: [],
 };
@@ -9,26 +11,29 @@ const cartSlice = createSlice({
   initialState,
   reducers: {
     addItem(state, action) {
-      //payload is the pizza object
-      state.cart.push(action.payload);
+      const existing = state.cart.find((item) => item.id === action.payload.id);
+      if (existing) {
+        existing.quantity += action.payload.quantity;
+        existing.totalPrice = existing.unitPrice * existing.quantity;
+      } else state.cart.push(action.payload);
     },
     deleteItem(state, action) {
-      //payload is the pizzaId
-      state.cart = state.cart.filter((item) => item.pizzaId !== action.payload);
+      state.cart = state.cart.filter((item) => item.id !== action.payload);
     },
     increaseItemQuantity(state, action) {
-      //
-      const item = state.cart.find((item) => item.pizzaId === action.payload);
+      const item = state.cart.find((item) => item.id === action.payload);
+      if (!item) return;
       item.quantity++;
       item.totalPrice = item.unitPrice * item.quantity;
     },
     decreaseItemQuantity(state, action) {
-      const item = state.cart.find((item) => item.pizzaId === action.payload);
+      const item = state.cart.find((item) => item.id === action.payload);
+      if (!item) return;
       item.quantity--;
       item.totalPrice = item.unitPrice * item.quantity;
-      if(item.quantity===0) cartSlice.caseReducers.deleteItem(state,action);      
+      if (item.quantity === 0) cartSlice.caseReducers.deleteItem(state, action);
     },
-    clearCart(state, action) {
+    clearCart(state) {
       state.cart = [];
     },
   },
@@ -43,11 +48,16 @@ export const {
 } = cartSlice.actions;
 
 export default cartSlice.reducer;
+
 export const getCart = (state) => state.cart.cart;
+
 export const getTotalCartQuantity = (state) =>
   state.cart.cart.reduce((sum, item) => sum + item.quantity, 0);
 
 export const getTotalCartPrice = (state) =>
-  state.cart.cart.reduce((sum, item) => sum + item.totalPrice, 0);
+  Math.round(state.cart.cart.reduce((sum, item) => sum + item.totalPrice, 0) * 100) / 100;
+
 export const getCurrentQuantityById = (id) => (state) =>
-  state.cart.cart.find((item) => item.pizzaId === id)?.quantity ?? 0;
+  state.cart.cart.find((item) => item.id === id)?.quantity ?? 0;
+
+export const cartLineId = (pizzaId, size) => `${pizzaId}-${size}`;

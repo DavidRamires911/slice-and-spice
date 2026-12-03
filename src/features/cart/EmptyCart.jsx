@@ -1,11 +1,21 @@
-import LinkButton from '../../ui/LinkButton';
+import { useT } from "../../i18n/LanguageContext";
+import Button from "../../ui/Button";
+import PizzaSpinner from "../../ui/PizzaSpinner";
 
 function EmptyCart() {
-  return (
-    <div className='py-3 px-4'>
-       <LinkButton to="/menu">&larr; Back to menu</LinkButton>
+  const { t } = useT();
 
-      <p className='font-semibold mt-7'>Your cart is still empty. Start adding some pizzas :)</p>
+  return (
+    <div className="mx-auto flex max-w-md flex-col items-center px-6 py-24 text-center">
+      <PizzaSpinner size={88} className="mb-6 opacity-90 [animation-duration:12s]" />
+      <h1 className="h-display mb-2 text-3xl">{t("cart.emptyTitle")}</h1>
+      <p className="mb-8 text-char-600">{t("cart.emptyText")}</p>
+      <div className="flex flex-wrap justify-center gap-3">
+        <Button to="/menu">{t("cart.toMenu")}</Button>
+        <Button to="/build" variant="secondary">
+          {t("nav.build")}
+        </Button>
+      </div>
     </div>
   );
 }

@@ -1,10 +1,11 @@
-import React from 'react'
+import PizzaSpinner from "./PizzaSpinner";
 
 function Loader() {
   return (
-   <div className='absolute bg-slate-200/20 inset-0 backdrop-blur-sm flex items-center justify-center'>
-    <div className="loader" ></div></div>
-  )
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-cream-100/50 backdrop-blur-sm">
+      <PizzaSpinner size={64} />
+    </div>
+  );
 }
 
-export default Loader
+export default Loader;
